@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>Askıda · Kendi vitrinin</title>
+    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="Ürün fotoğraflarını ve kısa dönüş videolarını kendi tarayıcında etkileşimli bir askıda dene."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="preload" href="assets/collection.png" as="image" />
+    <link rel="preload" href="assets/profile.png" as="image" />
+  </head>
+  <body>
+    <noscript>Askıda için tarayıcında JavaScript açık olmalı.</noscript>
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="i-ask" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M9 9.1c.5-3.6 6.2-3.2 5.9.2-.1 2.4-3 2.3-3 4.4M12 17h.01" />
+        </symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        </symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24">
+          <path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+        </symbol>
+        <symbol id="i-photo" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="m3 17 5-5 4 4 4-5 5 5" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+        </symbol>
+        <symbol id="i-hanger" viewBox="0 0 24 24">
+          <path
+            d="M9.5 6.2a2.6 2.6 0 1 1 4 2.2c-1.1.65-1.5 1-1.5 2v.9l9.4 6a1 1 0 0 1-.54 1.85H3.14a1 1 0 0 1-.54-1.85l9.4-6"
+          />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="2.25" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.2 4.5L19 7" /></symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24">
+          <path d="M3 4v6h6M3.4 10a9 9 0 1 1 1.3 7" />
+        </symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24">
+          <path d="m4 20 5.2-1.1L20 8.1c2.2-2.2-1.9-6.2-4.1-4.1L5 14.9 4 20Zm9.6-13.7 4.1 4.1" />
+        </symbol>
+        <symbol id="i-bin" viewBox="0 0 24 24">
+          <path d="M3.5 6h17M6 6l1 14h10l1-14M9 6V3h6v3m-5 4 .3 6m3.7-6-.3 6" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="brand" aria-label="Askıda">
+        <svg viewBox="0 0 58 44" class="mark" aria-hidden="true">
+          <path
+            d="M22 10a7 7 0 1 1 11 5.7c-3.2 2.3-4 3-4 6L4.6 36a2.5 2.5 0 0 0 1.3 4.6H52a2.5 2.5 0 0 0 1.3-4.6L35.5 25.5"
+            stroke-width="4.7"
+          /></svg
+        >Askıda
+      </div>
+      <nav>
+        <button id="guide">
+          <svg><use href="#i-ask" /></svg><span>Nasıl çalışır?</span></button
+        ><button id="preview" aria-pressed="false">
+          <svg><use href="#i-expand" /></svg><span>Vitrini gör</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section
+        id="stage"
+        aria-label="Etkileşimli askı"
+        aria-roledescription="ürün vitrini"
+        tabindex="0"
+      >
+        <div id="light"></div>
+        <div class="stageHeader">
+          <span id="collection"
+            ><svg><use href="#i-hanger" /></svg><span>Örnek koleksiyon</span></span
+          >
+          <button id="empty" hidden>
+            <svg><use href="#i-reset" /></svg>Örnekleri geri getir
+          </button>
+        </div>
+        <div id="rig">
+          <div class="suspension a"></div>
+          <div class="suspension b"></div>
+          <div id="pole"></div>
+          <div id="items" aria-label="Ürünler"></div>
+          <p id="starting" role="status">Örnekler hazırlanıyor…</p>
+        </div>
+        <div id="caption">
+          <div id="turns" hidden aria-label="Video açısı">
+            <button data-rot="0">Ön</button><button data-rot="1">Yan</button
+            ><button data-rot="2">Arka</button>
+          </div>
+          <div class="railNav">
+            <button id="prev" aria-label="Önceki ürün">
+              <svg><use href="#i-chevron" /></svg>
+            </button>
+            <div class="product">
+              <strong id="title" aria-live="polite"></strong>
+              <div class="ticker">
+                <span id="current">03</span><i></i><span id="total">05</span>
+              </div>
+            </div>
+            <button id="next" aria-label="Sonraki ürün">
+              <svg><use href="#i-chevron" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <aside id="panel" aria-label="Vitrin düzenleyici">
+        <div class="content">
+          <div class="lead">
+            <h1>Ürününü as</h1>
+            <p id="sub">Bir fotoğraf veya kısa bir dönüş videosuyla kendi vitrinini oluştur.</p>
+          </div>
+          <input
+            hidden
+            id="input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.mov,.webm"
+            multiple
+          />
+          <button id="pick">
+            <span class="art" aria-hidden="true"
+              ><svg viewBox="0 0 92 70">
+                <g transform="rotate(-15 34 40)">
+                  <rect x="9" y="9" width="47" height="53" rx="6" fill="#e1e6fb" stroke="#9aa8df" />
+                  <path d="M18 21h16M18 27h25" stroke="#a3afde" />
+                </g>
+                <g transform="rotate(11 55 37)">
+                  <rect x="29" y="8" width="50" height="54" rx="6" fill="white" stroke="#3f5da7" />
+                  <circle cx="43" cy="22" r="4" fill="#ffbf72" stroke="none" />
+                  <path d="M35 49V41l9-8 8 7 10-13 11 11v11Z" fill="#b1c4f6" stroke="#6381cc" />
+                  <path d="M37 55h16" stroke="#8aa2d2" />
+                </g>
+                <circle
+                  cx="74"
+                  cy="53"
+                  r="13"
+                  fill="var(--accent)"
+                  stroke="white"
+                  stroke-width="2"
+                />
+                <path d="M68 53h12m-6-6v12" stroke="white" stroke-width="2.4" /></svg
+            ></span>
+            <span class="cta"
+              ><svg><use href="#i-upload" /></svg><span id="addText">Dosya seç</span></span
+            >
+            <span class="dragtext">veya buraya sürükle</span>
+            <span class="formats">JPG, PNG, WebP · MP4, MOV, WebM</span>
+          </button>
+          <div id="work" hidden>
+            <div><span id="loading"></span><button id="cancel">Vazgeç</button></div>
+            <progress max="1" value="0"></progress>
+          </div>
+          <div id="problem" hidden role="alert">
+            <span></span
+            ><button aria-label="Uyarıyı kapat">
+              <svg><use href="#i-close" /></svg>
+            </button>
+          </div>
+          <div id="manage" hidden>
+            <div class="manageTop"><b>Ürünlerim</b><span id="capacity"></span></div>
+            <div id="thumbs" aria-label="Yüklenen ürünler"></div>
+            <div id="nameRow">
+              <input
+                id="name"
+                maxlength="50"
+                aria-label="Ürün adı"
+                spellcheck="false"
+                placeholder="Ürün adı"
+              /><button id="rename" aria-label="Adını düzenle">
+                <svg><use href="#i-edit" /></svg></button
+              ><button id="discard" aria-label="Ürünü kaldır">
+                <svg><use href="#i-bin" /></svg>
+              </button>
+            </div>
+            <div id="warning" hidden></div>
+          </div>
+          <div class="settings">
+            <div class="settingsTop">
+              <h2>Vitrin ayarları</h2>
+              <button
+                id="reset"
+                title="Vitrin rengini, hareketi ve seçili ürünün yerleşimini sıfırla"
+              >
+                <svg><use href="#i-reset" /></svg>Sıfırla
+              </button>
+            </div>
+            <div class="field row">
+              <span>Arka plan</span>
+              <div id="colors" role="group" aria-label="Arka plan rengi"></div>
+            </div>
+            <label class="toggle" id="motionRow"
+              >Askı hareketi<input id="swing" type="checkbox" role="switch"
+            /></label>
+            <h3 id="itemHeading">Seçili ürün</h3>
+            <div class="field">
+              <label for="scale">Ürün boyutu <output id="size" for="scale">%100</output></label
+              ><input id="scale" type="range" min="65" max="120" value="100" step="1" />
+            </div>
+            <div class="field" id="offsetField" hidden>
+              <label for="offset">Askıdaki konum <output id="pos" for="offset">0</output></label
+              ><input type="range" min="-12" max="12" step="1" id="offset" value="0" />
+            </div>
+            <label class="toggle" id="woodRow" hidden
+              >Ahşap askı ekle<input id="wood" type="checkbox" role="switch"
+            /></label>
+            <label class="toggle" id="cutRow" hidden
+              >Görselin fonunu temizle<input id="cut" type="checkbox" role="switch"
+            /></label>
+          </div>
+        </div>
+        <p class="privacy">
+          <svg><use href="#i-lock" /></svg><span>Dosyaların bu cihazda kalır.</span>
+        </p>
+      </aside>
+    </main>
+    <div id="drop" hidden>
+      <div>
+        <svg><use href="#i-upload" /></svg>Askıya eklemek için bırak
+      </div>
+    </div>
+    <div id="toast" hidden role="status"><span></span><button id="undo">Geri al</button></div>
+    <dialog id="help">
+      <div class="dialogHead">
+        <h2>Askıda nasıl çalışır?</h2>
+        <button aria-label="Kapat" id="close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="instruct">
+        <h3>1. Ürününü seç</h3>
+        <p>
+          Önden, düz bir fonda çekilmiş tek ürün fotoğrafı veya şeffaf PNG en iyi sonucu verir. İlk
+          yüklemede örneklerin yerini senin ürünlerin alır. En fazla 8 ürün ekleyebilirsin. Bunların
+          ikisi video olabilir.
+        </p>
+        <h3>2. Askıya yerleştir</h3>
+        <p>
+          Boyutu ve konumu ayarla. Fotoğrafında askı varsa ahşap askıyı kapat. Kumaş da silinirse
+          fon temizlemeyi kapatabilirsin.
+        </p>
+        <h3>3. Vitrininde gez</h3>
+        <p>
+          Ürünün üzerine gel, dokun veya oklarla gez. Tek fotoğrafta yalnızca çektiğin açı görünür.
+          Dönüş için sabit kamerayla önden yana, sonra arkaya dönen bir ürün videosu seç. Açıyı
+          sürükleyerek değiştir.
+        </p>
+        <p class="note">
+          Fotoğraf en fazla 25 MB. Video en fazla 30 saniye ve 100 MB. Desteklenen biçimler
+          tarayıcıya göre değişir. Ürünlerin sayfa kapanınca veya yenilenince silinir.
+        </p>
+      </div>
+      <button id="begin" class="cta">Ürün seç</button>
+    </dialog>
+    <dialog id="confirm">
+      <div class="dialogHead"><h2>Örneklere dönülsün mü?</h2></div>
+      <p>Yüklediğin ürünler vitrinden kalkar. Cihazındaki dosyalar korunur.</p>
+      <div class="actions">
+        <button id="stay">Vazgeç</button><button class="cta" id="yes">Örneklere dön</button>
+      </div>
+    </dialog>
+    <script src="media.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
