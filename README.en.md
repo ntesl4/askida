@@ -2,11 +2,15 @@
 
 Arrange your own product photos and turntable videos on an interactive clothing rack. Hover, swipe or use the arrow keys to browse. The demo interface is in Turkish.
 
-**[Open the demo](https://ntesl4.github.io/askida/)** · [Türkçe](README.md) · [Report an issue](https://github.com/ntesl4/askida/issues)
+**[Open the demo](https://ntesl4.github.io/askida/)** · **[Shopify installation](shopify/README.en.md)** · [Türkçe](README.md) · [Report an issue](https://github.com/ntesl4/askida/issues)
 
 [![Askıda clothing rack and editor](preview/askida.png)](https://ntesl4.github.io/askida/)
 
-## Try it
+## Shopify
+
+[Download askida.liquid](https://github.com/ntesl4/askida/releases/download/shopify-v1.0.0/askida.liquid) and [add it to a duplicate of your theme](shopify/README.en.md). Pick up to eight products in the theme editor. The storefront uses catalog prices, availability and product links. The browser demo and the store have separate media settings.
+
+## Try the browser demo
 
 1. Click **Dosya seç** to choose a file, or drag a photo into the window. Your first successful import replaces the sample rack.
 2. Select an item to rename, resize or reposition it. Turn off **Ahşap askı ekle** if the photo already includes a hanger.

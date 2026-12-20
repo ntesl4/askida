@@ -1,0 +1,701 @@
+{% comment %}
+  Askıda · https://github.com/ntesl4/askida · MIT
+  Install as sections/askida.liquid. No snippets, app, or third-party assets.
+{% endcomment %}
+
+{%- liquid
+  assign cfg = section.settings
+  assign count = 0
+  assign language = request.locale.iso_code | split: '-' | first
+  if language == 'tr'
+    assign label = 'Askıdaki ürünler'
+    assign previous = 'Önceki ürün'
+    assign following = 'Sonraki ürün'
+    assign sold = 'Tükendi'
+    assign open = 'Ürünü incele'
+    assign choose = 'Askıya eklemek için bir ürün seçin.'
+  else
+    assign label = 'On the rack'
+    assign previous = 'Previous product'
+    assign following = 'Next product'
+    assign sold = 'Sold out'
+    assign open = 'View product'
+    assign choose = 'Select a product to hang on the rack.'
+  endif
+-%}
+{%- capture items -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign opts = block.settings
+      assign item = opts.product
+      if item == blank
+        continue
+      endif
+      assign front = opts.front | default: item.featured_image
+      assign clip = opts.video
+      assign side = opts.side | default: clip.preview_image
+      assign front = front | default: side
+      assign count = count | plus: 1
+      assign ratio = front.aspect_ratio | default: 0.75
+      assign hanger = opts.hanger
+      if hanger == 'inherit'
+        assign hanger = cfg.hanger
+      endif
+      assign paint_id = 'ak-' | append: section.id | append: '-' | append: block.id
+    -%}
+    <li class="ak-slot" data-ratio="{{ ratio }}" data-size="{{ opts.size }}">
+      <a class="ak-item" {{ block.shopify_attributes }} aria-label="{{ item.title | escape }}{% unless item.available %} · {{ sold }}{% endunless %}" href="{{ item.url | escape }}" draggable="false">
+        <span class="ak-piece" aria-hidden="true" data-hanger="{{ hanger }}" style="--ak-shift: {{ opts.shift }}%;">
+          {%- unless hanger == 'none' -%}
+            <svg class="ak-hook" viewBox="0 0 240 88" preserveAspectRatio="none" fill="none" focusable="false">
+              <defs>
+                <linearGradient id="{{ paint_id }}-steel" x1="0" y1="0" x2="1" y2=".2">
+                  <stop stop-color="#413f39"/><stop offset=".28" stop-color="#bfbeb5"/>
+                  <stop offset=".51" stop-color="#686964"/><stop offset=".7" stop-color="#dad9d3"/>
+                  <stop offset="1" stop-color="#504e4c"/>
+                </linearGradient>
+                <linearGradient id="{{ paint_id }}-wood" x1="0" y1="0" x2=".15" y2="1">
+                  <stop stop-color="#855332"/><stop offset=".27" stop-color="#e9b477"/>
+                  <stop offset=".52" stop-color="#cf8e4d"/><stop offset="1" stop-color="#7a4828"/>
+                </linearGradient>
+              </defs>
+              <path d="M107 12C111 -6 139 -1 134 17C132 25 120 26 120 36V43" stroke="url(#{{ paint_id }}-steel)" stroke-width="3" stroke-linecap="round"/>
+              {%- if hanger == 'wood' -%}
+                <path d="M3 81Q4 71 19 67L100 41Q120 32 140 41L221 67Q236 71 237 81L226 85L129 56Q120 53 111 56L14 85Z" fill="url(#{{ paint_id }}-wood)" stroke="#7b4a2d" stroke-width=".9"/>
+                <path d="M9 75L106 43Q120 39 134 43L231 75" stroke="#fff5d8" stroke-opacity=".5"/>
+              {%- else -%}
+                <path d="M120 39L13 72Q-1 79 14 82H226Q241 79 227 72Z" stroke="url(#{{ paint_id }}-steel)" stroke-width="4" stroke-linejoin="round"/>
+              {%- endif -%}
+            </svg>
+          {%- endunless -%}
+          <span class="ak-media">
+            {%- if front != blank -%}
+              {{ front | image_url: width: 1200 | image_tag: widths: '240, 360, 480, 640, 840, 1040, 1200', sizes: '(max-width: 700px) 80vw, 490px', class: 'ak-front', loading: 'lazy', alt: '' }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'ak-front' }}
+            {%- endif -%}
+            {%- if side != blank -%}
+              {{ side | image_url: width: 840 | image_tag: widths: '240, 360, 480, 640, 840', sizes: '(max-width: 700px) 66vw, 400px', class: 'ak-side', loading: 'lazy', alt: '' }}
+            {%- endif -%}
+            {%- if clip != blank -%}
+              <template>
+                {{ clip | video_tag: image_size: '540x', muted: true, controls: false, loop: false, playsinline: true, preload: 'none' }}
+              </template>
+            {%- endif -%}
+          </span>
+        </span>
+        <span class="ak-copy">
+          <span class="ak-title">{{ item.title | escape }}</span>
+          {%- if cfg.show_price or item.available == false -%}
+            <span class="ak-price">
+              {%- if cfg.show_price -%}
+                {{- item.price_min | money_with_currency | strip_html | escape -}}
+                {%- if item.price_varies %} – {{ item.price_max | money_with_currency | strip_html | escape }}{% endif -%}
+              {%- endif -%}
+              {%- unless item.available -%}
+                {%- if cfg.show_price %} · {% endif -%}{{ sold }}
+              {%- endunless -%}
+            </span>
+          {%- endif -%}
+        </span>
+      </a>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count > 0 -%}
+  <askida-rack role="region" aria-label="{{ cfg.heading | default: label | escape }}"
+    style="--ak-bg: {{ cfg.background }}; --ak-ink: {{ cfg.ink }};">
+    {%- if cfg.heading != blank -%}
+      <h2 class="ak-heading">{{ cfg.heading | escape }}</h2>
+    {%- endif -%}
+    <div class="ak-scene">
+      <div class="ak-bar" aria-hidden="true"></div>
+      <ul class="ak-list" role="list">{{ items }}</ul>
+    </div>
+    <div class="ak-controls" hidden>
+      {%- if count > 1 -%}
+        <button type="button" data-step="-1" aria-label="{{ previous }}">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+        </button>
+      {%- endif -%}
+      <div class="ak-caption" aria-live="polite" aria-atomic="true">
+        <a class="ak-go">
+          <span class="ak-current"></span>
+          <span class="ak-action">{{ open }} <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg></span>
+        </a>
+      </div>
+      {%- if count > 1 -%}
+        <button type="button" data-step="1" aria-label="{{ following }}">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+  </askida-rack>
+{%- endif -%}
+{%- if request.design_mode -%}
+  {%- for block in section.blocks -%}
+    {%- if block.settings.product == blank -%}
+      <p style="padding: 1em; text-align: center;" {{ block.shopify_attributes }}>{{ choose }}</p>
+    {%- endif -%}
+  {%- else -%}
+    <p style="padding: 1em; text-align: center;">{{ choose }}</p>
+  {%- endfor -%}
+{%- endif -%}
+
+{% stylesheet %}
+  askida-rack {
+    display: block;
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    overflow: clip;
+    background: var(--ak-bg);
+    color: var(--ak-ink);
+    text-align: center;
+    font: inherit;
+    line-height: 1.35;
+    letter-spacing: normal;
+    --ak-ease: cubic-bezier(.22,.74,.2,1);
+  }
+  askida-rack *, askida-rack *::before, askida-rack *::after { box-sizing: border-box; }
+  askida-rack a { text-decoration: none; color: inherit; }
+  askida-rack .ak-heading {
+    position: relative;
+    margin: 0 auto;
+    color: inherit;
+    padding: 32px 12% 0;
+    font-size: clamp(22px, 3cqw, 42px);
+    overflow-wrap: anywhere;
+  }
+  askida-rack .ak-scene { position: relative; margin: clamp(44px, 7cqw, 108px) auto 0; max-width: 1720px; }
+  askida-rack .ak-heading + .ak-scene { margin-top: 36px; }
+  askida-rack .ak-list {
+    position: relative;
+    list-style: none;
+    display: flex;
+    justify-content: safe center;
+    gap: 20px;
+    margin: 0;
+    padding: 0 16px 18px;
+    overflow-x: auto;
+    direction: ltr;
+  }
+  askida-rack .ak-slot { margin: 0; padding: 0; flex: 0 0 min(70cqw, 300px); }
+  askida-rack .ak-item, askida-rack .ak-piece, askida-rack .ak-media { display: block; position: relative; }
+  askida-rack .ak-piece { width: 100%; height: min(82cqw, 380px); pointer-events: none; }
+  askida-rack .ak-hook {
+    position: absolute;
+    width: min(56%, 28cqw);
+    height: 19%;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: transform .48s var(--ak-ease);
+    top: 0;
+    overflow: visible;
+  }
+  askida-rack[data-ready] .ak-profile:not(.ak-selected) .ak-hook {
+    transform: translateX(-50%) perspective(700px) rotateY(68deg);
+  }
+  askida-rack .ak-media { top: calc(10% + var(--ak-shift)); height: 90%; width: 100%; }
+  askida-rack [data-hanger="none"] .ak-media { top: var(--ak-shift); height: 100%; }
+  askida-rack .ak-media > :is(img, video, svg) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: auto;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center top !important;
+    user-select: none;
+    transform-origin: 50% 0;
+    transition: opacity .24s ease, transform .55s var(--ak-ease);
+  }
+  askida-rack .ak-media > :is(.ak-side, video) { opacity: 0; }
+  askida-rack .ak-bar, askida-rack .ak-controls[hidden] { display: none; }
+  askida-rack[data-ready] .ak-bar {
+    display: block;
+    position: absolute;
+    top: 1px;
+    left: 3.5%;
+    right: 3.5%;
+    height: clamp(7px, .84cqw, 13px);
+    border-radius: 20px;
+    background: linear-gradient(#676965, #cfcec9 8%, #f9f9f6 22%, #c1c0ba 39%, #8c8c88 55%, #5a5b55 75%, #92928b 92%, #595956);
+    box-shadow: 0 1px 1px #110d0733, 4px 9px 12px #2a2b2426;
+  }
+  askida-rack .ak-bar::before, askida-rack .ak-bar::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 500px;
+    bottom: 0;
+    left: 4%;
+    border-radius: 0 0 2px 2px;
+    background: linear-gradient(90deg, #77787290, #fafaf4aa, #7a777388);
+    box-shadow: 4px 0 5px #241a1212;
+  }
+  askida-rack .ak-bar::after { left: auto; right: 4%; }
+  askida-rack[data-ready] .ak-list {
+    display: block;
+    overflow: visible;
+    padding: 0;
+    height: clamp(250px, min(54cqw, 60svh), 630px);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  askida-rack[data-ready] .ak-slot {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: 0;
+    transform: translate3d(var(--ak-x),0,0);
+  }
+  askida-rack[data-ready] .ak-item {
+    display: block;
+    height: 100%;
+    width: var(--ak-hit);
+    transform: translateX(-50%);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  askida-rack[data-ready] .ak-piece {
+    position: absolute;
+    left: 50%;
+    height: var(--ak-height);
+    width: var(--ak-width);
+    transform-origin: top center;
+    transform: translateX(-50%) perspective(1100px) rotateY(var(--ak-yaw)) scale(.92);
+    filter: drop-shadow(4px 9px 8px #2318061a);
+  }
+  askida-rack[data-ready] .ak-slot:has(template) .ak-piece { filter: none; }
+  askida-rack[data-ready] .ak-selected .ak-piece {
+    transform: translateX(-50%) perspective(1100px) rotateY(0) scale(1);
+  }
+  askida-rack[data-ready] .ak-item .ak-copy { display: none; }
+  askida-rack[data-ready] .ak-profile:not(.ak-selected) .ak-side,
+  askida-rack[data-ready] .ak-wait .ak-side,
+  askida-rack[data-ready] .ak-playing .ak-media > video { opacity: 1; }
+  askida-rack[data-ready] .ak-profile:not(.ak-selected) .ak-front,
+  askida-rack[data-ready] .ak-profile.ak-wait .ak-front {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(54deg);
+  }
+  askida-rack[data-ready] .ak-playing .ak-media > video { transition-duration: .075s; }
+  askida-rack[data-ready] .ak-playing .ak-front { visibility: hidden; }
+  askida-rack[data-ready] .ak-selected:not(.ak-wait) .ak-side { transform: scaleX(1.13); }
+  askida-rack[data-moving] .ak-slot,
+  askida-rack[data-moving] .ak-piece { transition: transform .54s var(--ak-ease); }
+  askida-rack .ak-controls {
+    width: min(100%, 550px);
+    margin: clamp(24px, 4cqw, 54px) auto 0;
+    padding: 0 clamp(12px, 4cqw, 32px) clamp(24px, 4cqw, 54px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2.5cqw, 28px);
+    direction: ltr;
+  }
+  askida-rack .ak-controls button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 33%, transparent);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background .18s;
+  }
+  askida-rack .ak-controls svg { stroke: currentColor; fill: none; stroke-width: 1.5; }
+  askida-rack .ak-caption { min-width: 0; flex: 1; }
+  askida-rack .ak-go { display: block; }
+  askida-rack .ak-copy { display: grid; gap: 5px; overflow-wrap: anywhere; }
+  askida-rack .ak-title { font-size: clamp(19px, 2.2cqw, 30px); font-weight: 500; letter-spacing: -.025em; line-height: 1.16; }
+  askida-rack .ak-price { font-size: 15px; font-variant-numeric: tabular-nums; }
+  askida-rack .ak-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    padding: 0 20px;
+    margin-top: 14px;
+    min-height: 44px;
+    font-weight: 500;
+    color: var(--ak-bg);
+    background: var(--ak-ink);
+    border-radius: 30px;
+    transition: transform .18s;
+  }
+  askida-rack :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (hover: hover) {
+    askida-rack button:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+    askida-rack .ak-go:hover .ak-action { transform: translateY(-2px); }
+  }
+  @container (max-width: 699px) {
+    askida-rack[data-ready] .ak-bar { left: -3%; right: -3%; }
+    askida-rack .ak-bar::before { left: 9%; }
+    askida-rack .ak-bar::after { right: 9%; }
+    askida-rack[data-ready] .ak-list { height: clamp(226px, min(90cqw, 52svh), 440px); }
+    askida-rack .ak-controls button { width: 44px; height: 44px; flex-basis: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    askida-rack[data-ready] * { transition: none !important; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('askida-rack')) {
+    customElements.define('askida-rack', class extends HTMLElement {
+      connectedCallback() {
+        if (this.life) return;
+        this.life = new AbortController();
+        const listen = (target, event, handler) =>
+          target.addEventListener(event, handler, { signal: this.life.signal });
+
+        this.list = this.querySelector('.ak-list');
+        this.slots = Array.from(this.querySelectorAll('.ak-slot'));
+        this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+        this.go = this.querySelector('.ak-go');
+        if (!this.slots.length) return;
+        this.index = -1;
+        this.ignoreUntil = 0;
+        this.played = false;
+        this.slots.forEach((slot, i) => {
+          const side = slot.querySelector('.ak-side');
+          if (side) {
+            const update = () => {
+              slot.classList.toggle('ak-profile', side.naturalWidth > 0);
+              this.layout();
+            };
+            listen(side, 'load', update);
+            listen(side, 'error', update);
+            slot.classList.toggle('ak-profile', side.naturalWidth > 0);
+          }
+          listen(slot, 'shopify:block:select', () => this.pick(i));
+          const link = slot.querySelector('.ak-item');
+          listen(link, 'focus', () => {
+            if (link.matches(':focus-visible') && !this.drag) this.pick(i);
+          });
+          listen(link, 'click', event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (performance.now() < this.ignoreUntil) {
+              event.preventDefault();
+            } else if (i === this.index && this.touch && !this.played &&
+                       slot.querySelector('template') && !this.motion.matches) {
+              event.preventDefault();
+              this.pick(i);
+            } else if (i !== this.index) {
+              event.preventDefault();
+              this.pick(i);
+            }
+          });
+        });
+        this.querySelectorAll('button[data-step]').forEach(button =>
+          listen(button, 'click', () => this.pick(this.index + Number(button.dataset.step))));
+        listen(this, 'keydown', event => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          const n = this.slots.length;
+          const keys = { ArrowRight: this.index + 1, ArrowLeft: this.index - 1, Home: 0, End: n - 1 };
+          if (!Object.hasOwn(keys, event.key)) return;
+          event.preventDefault();
+          this.pick(keys[event.key]);
+          if (event.target.closest('.ak-slot')) {
+            this.slots[this.index].querySelector('a').focus({ preventScroll: true });
+          }
+        });
+        // Only pointer movement can change the hover target. A slot moving under
+        // a stationary pointer must never trigger a second selection.
+        const cancelHover = () => {
+          clearTimeout(this.hoverTimer);
+          this.hover = null;
+        };
+        listen(this.list, 'pointermove', event => {
+          if (event.pointerType !== 'mouse' || event.buttons || this.compact) return;
+          const slot = event.target.closest('.ak-slot');
+          if (slot === this.hover) return;
+          cancelHover();
+          this.hover = slot;
+          if (slot) this.hoverTimer = setTimeout(() => this.pick(this.slots.indexOf(slot)), 52);
+        });
+        listen(this.list, 'pointerleave', cancelHover);
+        listen(this.list, 'pointerdown', event => {
+          cancelHover();
+          if (!event.isPrimary || event.button !== 0) return;
+          this.ignoreUntil = 0;
+          this.touch = event.pointerType === 'touch';
+          this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        });
+        listen(this.list, 'pointercancel', () => { this.drag = null; });
+        listen(this.list, 'pointerup', event => {
+          if (event.pointerId !== this.drag?.id) return;
+          const dx = event.clientX - this.drag.x;
+          const dy = event.clientY - this.drag.y;
+          this.drag = null;
+          if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+            this.ignoreUntil = performance.now() + 400;
+            this.pick(this.index + (dx < 0 ? 1 : -1));
+          }
+        });
+        listen(this.motion, 'change', () => {
+          if (this.motion.matches) this.stopClip();
+        });
+        this.setAttribute('data-ready', '');
+        this.querySelector('.ak-controls').hidden = false;
+        this.pick(Math.floor((this.slots.length - 1) / 2), false);
+        this.resize = new ResizeObserver(() => this.layout());
+        this.resize.observe(this.list);
+        this.firstFrame = requestAnimationFrame(() => this.setAttribute('data-moving', ''));
+      }
+
+      disconnectedCallback() {
+        this.life?.abort();
+        this.life = null;
+        this.resize?.disconnect();
+        cancelAnimationFrame(this.firstFrame);
+        clearTimeout(this.hoverTimer);
+        this.hover = this.drag = null;
+        this.stopClip();
+        this.removeAttribute('data-moving');
+      }
+
+      pick(next, animate = true) {
+        const n = this.slots.length;
+        const index = (next + n) % n;
+        if (this.index === index) {
+          if (animate && !this.played && !this.motion.matches) this.playClip(this.slots[index]);
+          return;
+        }
+        this.played = false;
+        clearTimeout(this.hoverTimer);
+        this.stopClip();
+        this.index = index;
+        const selected = this.slots[index];
+        this.slots.forEach(slot => {
+          slot.classList.toggle('ak-selected', slot === selected);
+          const link = slot.querySelector('a');
+          if (slot === selected) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+        this.go.setAttribute('href', selected.querySelector('a').getAttribute('href'));
+        this.go.querySelector('.ak-current').replaceChildren(selected.querySelector('.ak-copy').cloneNode(true));
+        this.layout();
+        if (animate && !this.motion.matches) this.playClip(selected);
+      }
+
+      layout() {
+        if (this.index < 0) return;
+        const w = this.list.clientWidth, h = this.list.clientHeight;
+        if (!w || !h) return;
+        this.compact = w < 700;
+        const sizes = this.slots.map(slot => {
+          const ratio = Number(slot.dataset.ratio) || .75;
+          const hasHook = slot.querySelector('.ak-hook');
+          const height = Math.min(h * Number(slot.dataset.size) / 100, w * .9 / ratio);
+          return { height, width: height * ratio * (hasHook ? .90 : 1) };
+        });
+        const n = sizes.length;
+        const art = sizes[this.index].width;
+        const focus = Math.min(w * .74, Math.max(art * .94, h * .36));
+        const pitch = this.compact ? w * .23 :
+          Math.min(h * .53, (w * .92 - focus) / Math.max(1, n - 1));
+        const center = this.compact ? 0 : (this.index - (n - 1) / 2) * pitch;
+        this.slots.forEach((slot, i) => {
+          const d = i - this.index;
+          const { height, width } = sizes[i];
+          const x = center + (d ? Math.sign(d) * (focus / 2 + (Math.abs(d) - .5) * pitch) : 0);
+          const angle = slot.classList.contains('ak-profile') ? 0 :
+            Math.min(66, Math.max(16, Math.acos(Math.min(1, pitch / width)) * 180 / Math.PI - 9));
+          slot.style.setProperty('--ak-x', x + 'px');
+          slot.style.setProperty('--ak-width', width + 'px');
+          slot.style.setProperty('--ak-height', height + 'px');
+          slot.style.setProperty('--ak-hit', (d ? pitch : focus) + 'px');
+          slot.style.setProperty('--ak-yaw', -Math.sign(d) * angle + 'deg');
+          slot.style.zIndex = n - Math.abs(d);
+        });
+      }
+
+      // A template keeps Shopify's video and poster off the network until chosen.
+      playClip(slot) {
+        const template = slot.querySelector('template');
+        if (!template) return;
+        this.played = true;
+        const video = template.content.querySelector('video').cloneNode(true);
+        this.video = video;
+        video.muted = true;
+        video.playsInline = true;
+        slot.classList.add('ak-wait');
+        template.after(video);
+        this.timeout = setTimeout(() => this.stopClip(), 1800);
+        video.addEventListener('playing', () => {
+          if (video !== this.video) return;
+          clearTimeout(this.timeout);
+          slot.classList.replace('ak-wait', 'ak-playing');
+        }, { once: true });
+        const fallback = () => { if (video === this.video) this.stopClip(); };
+        video.addEventListener('error', fallback, { once: true });
+        video.addEventListener('ended', fallback, { once: true });
+        video.play().catch(fallback);
+      }
+
+      stopClip() {
+        clearTimeout(this.timeout);
+        const video = this.video;
+        if (!video) return;
+        this.video = null;
+        video.closest('.ak-slot')?.classList.remove('ak-playing', 'ak-wait');
+        video.pause();
+        video.remove();
+        video.querySelectorAll('source').forEach(source => source.remove());
+        video.removeAttribute('src');
+        video.load();
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Askıda",
+  "tag": "section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Başlık / Heading"
+    },
+    {
+      "type": "select",
+      "id": "hanger",
+      "label": "Askı / Hanger",
+      "options": [
+        {
+          "value": "wood",
+          "label": "Ahşap / Wood"
+        },
+        {
+          "value": "metal",
+          "label": "Metal"
+        },
+        {
+          "value": "none",
+          "label": "Gizli / Hidden"
+        }
+      ],
+      "default": "wood"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Arka plan / Background",
+      "default": "#F4F2ED"
+    },
+    {
+      "type": "color",
+      "id": "ink",
+      "label": "Metin / Text",
+      "default": "#24241F"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Fiyatları göster / Show prices",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Ürün / Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Ürün / Product",
+          "info": "Ürünü değiştirirken özel görselleri ve videoyu temizleyin. Clear custom media when switching products."
+        },
+        {
+          "type": "image_picker",
+          "id": "front",
+          "label": "Ön fotoğraf / Front photo",
+          "info": "Boşsa ürünün ana görseli kullanılır. Kenarları kırpılmış şeffaf bir fotoğraf önerilir. Defaults to the featured image. Use a tightly cropped transparent image."
+        },
+        {
+          "type": "image_picker",
+          "id": "side",
+          "label": "Yan fotoğraf / Side photo",
+          "info": "İsteğe bağlı. Ön fotoğrafla aynı kadrajı kullanın. Optional. Match the framing of the front photo."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Dönüş videosu / Turn video",
+          "info": "İsteğe bağlı. Yaklaşık bir saniyede yandan öne dönüş. Fon ve kadraj aynı olmalı. Optional. Side to front in about a second. Match the background and framing."
+        },
+        {
+          "type": "select",
+          "id": "hanger",
+          "label": "Askı / Hanger",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Bölüm ayarını kullan / Use section setting"
+            },
+            {
+              "value": "wood",
+              "label": "Ahşap / Wood"
+            },
+            {
+              "value": "metal",
+              "label": "Metal"
+            },
+            {
+              "value": "none",
+              "label": "Gizli / Hidden"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Boyut / Size",
+          "min": 60,
+          "max": 110,
+          "step": 2,
+          "default": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "shift",
+          "label": "Dikey hizalama / Vertical alignment",
+          "min": -20,
+          "max": 15,
+          "step": 1,
+          "unit": "%",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Askıda",
+      "blocks": [
+        {
+          "type": "product"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -2,11 +2,15 @@
 
 Ürün fotoğraflarını ve kısa dönüş videolarını tarayıcında bir askıya yerleştir. Fareyle ürünlerin arasında gez, telefonda kaydır veya videoyu sürükleyerek farklı açılardan incele.
 
-**[Canlı demoyu aç](https://ntesl4.github.io/askida/)** · [English guide](README.en.md) · [Sorun bildir](https://github.com/ntesl4/askida/issues)
+**[Canlı demoyu aç](https://ntesl4.github.io/askida/)** · **[Shopify kurulumu](shopify/README.md)** · [English guide](README.en.md) · [Sorun bildir](https://github.com/ntesl4/askida/issues)
 
 [![Askıda vitrini ve ürün yükleme paneli](preview/askida.png)](https://ntesl4.github.io/askida/)
 
-## Kendi ürününü dene
+## Shopify
+
+[askida.liquid dosyasını indir](https://github.com/ntesl4/askida/releases/download/shopify-v1.0.0/askida.liquid) ve [temanın bir kopyasına ekle](shopify/README.md). Tema düzenleyicisinde en fazla sekiz ürün seç. Fiyat, stok durumu ve ürün bağlantısı mağazadan gelir. Tarayıcı demosunda yüklediğin görseller mağazaya aktarılmaz.
+
+## Tarayıcı demosunda kendi ürününü dene
 
 1. **Dosya seç** düğmesini kullan veya bir fotoğrafı pencereye sürükle. İlk başarılı yüklemede örneklerin yerini senin ürünlerin alır.
 2. Bir ürün seçip adını, boyutunu ve askıdaki konumunu ayarla. Fotoğrafta askı varsa **Ahşap askı ekle** seçeneğini kapatabilirsin.
